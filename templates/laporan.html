@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Laporan Pelanggan{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Laporan Pelanggan</h2>
+    <p>Rekap pelanggan berdasarkan jumlah transaksi — untuk melihat siapa yang sudah cuci berkali-kali (pelanggan setia).</p>
+</div>
+
+<div class="panel">
+    <h3>Filter</h3>
+    <form method="GET" class="form-row">
+        <div class="form-group">
+            <label>Minimal jumlah transaksi</label>
+            <select name="min" onchange="this.form.submit()">
+                <option value="1" {{ 'selected' if min_transaksi == 1 else '' }}>Semua pelanggan (min. 1x)</option>
+                <option value="2" {{ 'selected' if min_transaksi == 2 else '' }}>Minimal 2x transaksi</option>
+                <option value="3" {{ 'selected' if min_transaksi == 3 else '' }}>Minimal 3x transaksi</option>
+                <option value="5" {{ 'selected' if min_transaksi == 5 else '' }}>Minimal 5x transaksi</option>
+            </select>
+        </div>
+    </form>
+</div>
+
+<div class="panel">
+    <h3>Daftar Pelanggan ({{ data|length }} orang)</h3>
+    {% if data %}
+    <table>
+        <thead>
+            <tr>
+                <th>Nama</th><th>No HP</th><th>Jumlah Transaksi</th><th>Total Belanja</th><th>Transaksi Terakhir</th><th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for p in data %}
+            <tr>
+                <td>
+                    {{ p.nama_pelanggan }}
+                    {% if p.jumlah_transaksi >= 5 %}
+                        <span class="badge badge-selesai">⭐ Pelanggan Setia</span>
+                    {% elif p.jumlah_transaksi >= 2 %}
+                        <span class="badge badge-diproses">🔁 Repeat Order</span>
+                    {% endif %}
+                </td>
+                <td>{{ p.no_hp }}</td>
+                <td>{{ p.jumlah_transaksi }}x</td>
+                <td>Rp{{ "{:,.0f}".format(p.total_belanja).replace(",", ".") }}</td>
+                <td>{{ p.transaksi_terakhir }}</td>
+                <td class="actions">
+                    <a href="{{ url_for('laporan_detail', id_pelanggan=p.id_pelanggan) }}" class="btn btn-sm">Lihat Riwayat</a>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">Belum ada pelanggan yang memenuhi kriteria filter ini.</div>
+    {% endif %}
+</div>
+{% endblock %}

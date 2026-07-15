@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Data Sepatu{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Data Sepatu</h2>
+    <p>Catat jenis dan warna sepatu yang masuk untuk dicuci.</p>
+</div>
+
+<div class="panel">
+    <h3>Tambah Sepatu</h3>
+    <form method="POST" action="{{ url_for('sepatu_tambah') }}" class="form-row">
+        <div class="form-group">
+            <label>Pelanggan</label>
+            <select name="id_pelanggan" required>
+                {% for p in pelanggan %}
+                <option value="{{ p.id_pelanggan }}">{{ p.nama_pelanggan }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Jenis Sepatu</label>
+            <input type="text" name="jenis_sepatu" placeholder="Sneakers, Boots, dll" required>
+        </div>
+        <div class="form-group">
+            <label>Warna Sepatu</label>
+            <input type="text" name="warna_sepatu" required>
+        </div>
+        <button type="submit">+ Tambah</button>
+    </form>
+</div>
+
+<div class="panel">
+    <h3>Daftar Sepatu</h3>
+    {% if data %}
+    <table>
+        <thead><tr><th>ID</th><th>Pelanggan</th><th>Jenis</th><th>Warna</th><th>Aksi</th></tr></thead>
+        <tbody>
+        {% for s in data %}
+            <tr>
+                <form method="POST" action="{{ url_for('sepatu_edit', id_sepatu=s.id_sepatu) }}">
+                <td>#{{ s.id_sepatu }}</td>
+                <td>
+                    <select name="id_pelanggan">
+                        {% for p in pelanggan %}
+                        <option value="{{ p.id_pelanggan }}" {{ 'selected' if p.id_pelanggan == s.id_pelanggan else '' }}>{{ p.nama_pelanggan }}</option>
+                        {% endfor %}
+                    </select>
+                </td>
+                <td><input type="text" name="jenis_sepatu" value="{{ s.jenis_sepatu }}"></td>
+                <td><input type="text" name="warna_sepatu" value="{{ s.warna_sepatu }}"></td>
+                <td class="actions">
+                    <button type="submit" class="btn-sm">Simpan</button>
+                    </form>
+                    <a href="{{ url_for('sepatu_hapus', id_sepatu=s.id_sepatu) }}" class="btn btn-danger btn-sm" onclick="return confirm('Hapus data sepatu ini?')">Hapus</a>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">Belum ada data sepatu.</div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Wash Shoes Management System{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Dashboard Ringkasan</h2>
+    <p>Pantau seluruh operasional usaha cuci sepatu secara real-time.</p>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-icon">👤</div>
+        <div class="stat-value">{{ total_pelanggan }}</div>
+        <div class="stat-label">Total Pelanggan</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">👟</div>
+        <div class="stat-value">{{ total_sepatu }}</div>
+        <div class="stat-label">Total Sepatu</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">🧴</div>
+        <div class="stat-value">{{ total_layanan }}</div>
+        <div class="stat-label">Jenis Layanan</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">🧑‍🔧</div>
+        <div class="stat-value">{{ total_petugas }}</div>
+        <div class="stat-label">Total Petugas</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">🧾</div>
+        <div class="stat-value">{{ total_transaksi }}</div>
+        <div class="stat-label">Total Transaksi</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-value">Rp{{ "{:,.0f}".format(pendapatan).replace(",", ".") }}</div>
+        <div class="stat-label">Pendapatan (Selesai)</div>
+    </div>
+</div>
+
+<div class="panel">
+    <h3>Transaksi Terbaru</h3>
+    {% if transaksi_terbaru %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th><th>Pelanggan</th><th>Sepatu</th><th>Layanan</th><th>Petugas</th><th>Tanggal</th><th>Status</th><th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in transaksi_terbaru %}
+            <tr>
+                <td>#{{ t.id_transaksi }}</td>
+                <td>{{ t.nama_pelanggan }}</td>
+                <td>{{ t.jenis_sepatu }}</td>
+                <td>{{ t.nama_layanan }}</td>
+                <td>{{ t.nama_petugas }}</td>
+                <td>{{ t.tanggal_transaksi }}</td>
+                <td>
+                    <span class="badge badge-{{ t.status|lower }}">{{ t.status }}</span>
+                </td>
+                <td>Rp{{ "{:,.0f}".format(t.total_bayar).replace(",", ".") }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">Belum ada transaksi tercatat.</div>
+    {% endif %}
+</div>
+{% endblock %}

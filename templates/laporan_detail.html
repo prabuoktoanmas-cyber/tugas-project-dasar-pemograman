@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Transaksi - {{ pelanggan.nama_pelanggan }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Riwayat Transaksi: {{ pelanggan.nama_pelanggan }}</h2>
+    <p>No HP: {{ pelanggan.no_hp }}</p>
+</div>
+
+<a href="{{ url_for('laporan_list') }}" class="btn btn-sm" style="margin-bottom: 20px; display:inline-block;">&larr; Kembali ke Laporan</a>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-icon">🧾</div>
+        <div class="stat-value">{{ riwayat|length }}</div>
+        <div class="stat-label">Total Transaksi</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-value">Rp{{ "{:,.0f}".format(total_belanja).replace(",", ".") }}</div>
+        <div class="stat-label">Total Belanja</div>
+    </div>
+</div>
+
+<div class="panel">
+    <h3>Detail Riwayat</h3>
+    {% if riwayat %}
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Sepatu</th><th>Layanan</th><th>Petugas</th><th>Tanggal</th><th>Status</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+        {% for r in riwayat %}
+            <tr>
+                <td>#{{ r.id_transaksi }}</td>
+                <td>{{ r.jenis_sepatu }} ({{ r.warna_sepatu }})</td>
+                <td>{{ r.nama_layanan }}</td>
+                <td>{{ r.nama_petugas }}</td>
+                <td>{{ r.tanggal_transaksi }}</td>
+                <td><span class="badge badge-{{ r.status|lower }}">{{ r.status }}</span></td>
+                <td>Rp{{ "{:,.0f}".format(r.total_bayar).replace(",", ".") }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">Belum ada riwayat transaksi.</div>
+    {% endif %}
+</div>
+{% endblock %}

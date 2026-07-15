@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Data Transaksi{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Data Transaksi</h2>
+    <p>Catat transaksi yang menggabungkan data pelanggan, sepatu, layanan, dan petugas.</p>
+</div>
+
+<div class="panel">
+    <h3>Catat Transaksi Baru</h3>
+    <form method="POST" action="{{ url_for('transaksi_tambah') }}" class="form-row">
+        <div class="form-group">
+            <label>Pelanggan</label>
+            <select name="id_pelanggan" required>
+                {% for p in pelanggan %}
+                <option value="{{ p.id_pelanggan }}">{{ p.nama_pelanggan }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Sepatu</label>
+            <select name="id_sepatu" required>
+                {% for s in sepatu %}
+                <option value="{{ s.id_sepatu }}">#{{ s.id_sepatu }} - {{ s.jenis_sepatu }} ({{ s.warna_sepatu }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Layanan</label>
+            <select name="id_layanan" required>
+                {% for l in layanan %}
+                <option value="{{ l.id_layanan }}">{{ l.nama_layanan }} - Rp{{ "{:,.0f}".format(l.tarif).replace(",", ".") }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Petugas</label>
+            <select name="id_petugas" required>
+                {% for pt in petugas %}
+                <option value="{{ pt.id_petugas }}">{{ pt.nama_petugas }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Tanggal</label>
+            <input type="date" name="tanggal_transaksi" value="{{ today }}" required>
+        </div>
+        <div class="form-group">
+            <label>Status</label>
+            <select name="status">
+                <option value="Diproses">Diproses</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Batal">Batal</option>
+            </select>
+        </div>
+        <button type="submit">+ Catat Transaksi</button>
+    </form>
+</div>
+
+<div class="panel">
+    <h3>Daftar Transaksi</h3>
+    <form method="GET" class="search-box">
+        <input type="text" name="q" placeholder="Cari nama pelanggan..." value="{{ keyword }}">
+    </form>
+
+    {% if data %}
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Pelanggan</th><th>Sepatu</th><th>Layanan</th><th>Petugas</th><th>Tanggal</th><th>Status</th><th>Total</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+        {% for t in data %}
+            <tr>
+                <td>#{{ t.id_transaksi }}</td>
+                <td>{{ t.nama_pelanggan }}</td>
+                <td>{{ t.jenis_sepatu }} ({{ t.warna_sepatu }})</td>
+                <td>{{ t.nama_layanan }}</td>
+                <td>{{ t.nama_petugas }}</td>
+                <td>{{ t.tanggal_transaksi }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('transaksi_edit', id_transaksi=t.id_transaksi) }}" style="display:flex; gap:6px;">
+                        <select name="status" onchange="this.form.submit()">
+                            <option value="Diproses" {{ 'selected' if t.status == 'Diproses' else '' }}>Diproses</option>
+                            <option value="Selesai" {{ 'selected' if t.status == 'Selesai' else '' }}>Selesai</option>
+                            <option value="Batal" {{ 'selected' if t.status == 'Batal' else '' }}>Batal</option>
+                        </select>
+                    </form>
+                </td>
+                <td>Rp{{ "{:,.0f}".format(t.total_bayar).replace(",", ".") }}</td>
+                <td class="actions">
+                    <a href="{{ url_for('transaksi_hapus', id_transaksi=t.id_transaksi) }}" class="btn btn-danger btn-sm" onclick="return confirm('Hapus transaksi ini?')">Hapus</a>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">Belum ada transaksi tercatat.</div>
+    {% endif %}
+</div>
+{% endblock %}

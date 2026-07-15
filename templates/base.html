@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Wash Shoes Management System{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">👟</span>
+            <div>
+                <h1>Wash Shoes</h1>
+                <small>Management System</small>
+            </div>
+        </div>
+        <nav>
+            <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.path == '/' else '' }}">📊 Dashboard</a>
+            <a href="{{ url_for('pelanggan_list') }}" class="{{ 'active' if '/pelanggan' in request.path else '' }}">👤 Pelanggan</a>
+            <a href="{{ url_for('sepatu_list') }}" class="{{ 'active' if '/sepatu' in request.path else '' }}">👟 Sepatu</a>
+            <a href="{{ url_for('layanan_list') }}" class="{{ 'active' if '/layanan' in request.path else '' }}">🧴 Layanan</a>
+            <a href="{{ url_for('petugas_list') }}" class="{{ 'active' if '/petugas' in request.path else '' }}">🧑‍🔧 Petugas</a>
+            <a href="{{ url_for('transaksi_list') }}" class="{{ 'active' if '/transaksi' in request.path else '' }}">🧾 Transaksi</a>
+            <a href="{{ url_for('laporan_list') }}" class="{{ 'active' if '/laporan' in request.path else '' }}">📈 Laporan</a>
+        </nav>
+        <div class="sidebar-footer">
+            <small>👤 {{ session.get('nama_lengkap', '') }}</small><br>
+            <a href="{{ url_for('logout') }}" style="color:#F87171; font-size:12px;">🚪 Logout</a>
+            <hr style="border-color: rgba(255,255,255,0.1); margin: 10px 0;">
+            <small>Anmas Prabuokto<br>NIM 20250040084 &bull; TI25A</small>
+        </div>
+    </aside>
+
+    <main class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>
